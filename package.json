@@ -1,0 +1,27 @@
+{
+  "name": "leen-abdellatif",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itdev161-fa2027/Leen-Abdellatif.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/itdev161-fa2027/Leen-Abdellatif/issues"
+  },
+  "homepage": "https://github.com/itdev161-fa2027/Leen-Abdellatif#readme",
+  "dependencies": {
+    "config": "^5.0.1",
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0",
+    "mongoose": "^9.1.0"
+  }
+}
