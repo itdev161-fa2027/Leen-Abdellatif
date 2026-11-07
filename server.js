@@ -17,6 +17,7 @@ const app = express();
 
 // Connect to the database
 connectDatabase();
+
 // Enable CORS
 app.use(cors());
 
@@ -70,7 +71,8 @@ app.post('/api/users', [
             // Create JWT payload
             const payload = {
                 user: {
-                    id: user.id
+                    id: user.id,
+                    name: user.name
                 }
             };
 
@@ -130,7 +132,8 @@ app.post('/api/auth', [
             // Create JWT payload
             const payload = {
                 user: {
-                    id: user.id
+                    id: user.id,
+                    name: user.name
                 }
             };
 
