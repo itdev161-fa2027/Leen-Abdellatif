@@ -94,16 +94,44 @@ Another challenge is handling older posts that do not have a category. I plan to
 
 I will also check that the new features do not break the existing registration, login, and post CRUD operations.
 
+## Milestone 2: Progress
+
+**Task status:**
+
+1. Review the existing blog application and prepare the final-project branch - done.
+2. Create the project plan and select enhancements - done.
+3. Install Markdown packages and update PostDetail.jsx - done.
+4. Add a Markdown preview to PostForm.jsx - not started.
+5. Update PostCard.jsx and Markdown CSS styling - not started.
+6. Add the category field to the Post model - not started.
+7. Update server routes to validate and filter categories - not started.
+8. Add category selection to PostForm.jsx - not started.
+9. Display categories and add filtering to Home.jsx - not started.
+10. Test both enhancements and existing blog features - in progress.
+11. Update README.md and record the demonstration video - not started.
+12. Push final changes and merge final-project into main - not started.
+
+**What works now:**
+
+- The initial plan is on the `final-project` branch in the commit `Add final project plan` (`5acbac0`).
+- The post detail page displays Markdown headings, bold text, italic text, and bulleted lists. I tested a published post in Safari while signed in and in a private window. The Edit Post and Delete Post buttons were hidden as a visitor. This change was pushed in the commit `Add Markdown rendering to post details` (`0d3be52`).
+
+**Changes to the plan:**
+
+I moved the Markdown form preview, post card updates, and category work to the final project week. I focused first on getting Markdown to render on the post detail page and verifying it in the browser.
+
+**Problems:**
+
+The client build failed because Vite could not resolve `jwt-decode`. I installed the dependency in the client and reran `npm run build` successfully. The server also initially failed to connect to MongoDB Atlas. After restarting the server, I confirmed that the terminal displayed `Connected to MongoDB`.
+
+**Remaining work:**
+
+Add the Markdown preview, clean up the post card excerpts, and style the formatted content. Add the category field, server validation and filtering, and category controls and labels in the client. Verify that older posts appear under General. Finish testing both enhancements and the existing blog features, document the results, update the README, record the demo, and merge the finished branch.
+
 ## AI Usage
 
 **Tools:** ChatGPT
 
-**What I used them for:**
+**What I used it for:** Planning the enhancements, updating Markdown rendering in `PostDetail.jsx`, and troubleshooting the client build.
 
-- Understanding the final project requirements and comparing enhancement options.
-- Choosing two medium enhancements and organizing the project plan.
-- Drafting the implementation tasks and testing checklist.
-
-**How I checked the result:**
-
-I compared the plan with the Final Project instructions and enhancement descriptions to make sure both selected enhancements meet Path B requirements. I will test each feature in the browser and review the code before submitting the completed project.
+**How I checked the result:** I compared the plan with the assignment requirements, ran `npm run build`, and tested the published Markdown post in Safari while signed in and as a visitor.
