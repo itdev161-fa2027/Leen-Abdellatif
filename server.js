@@ -1,6 +1,6 @@
 import express from 'express';
 import connectDatabase from './config/db.js';
-import { check, validationResult } from 'express-validator';
+import { body as validateBody, check, validationResult } from 'express-validator';
 import User from './models/User.js';
 import Post from './models/Post.js';
 import bcrypt from 'bcryptjs';
@@ -9,34 +9,40 @@ import dotenv from 'dotenv';
 import auth from './middleware/auth.js';
 import cors from 'cors';
 
-// Load environment variables
 dotenv.config();
 
-// Initialize express application
 const app = express();
 
-// Connect to the database
 connectDatabase();
-// Enable CORS
 app.use(cors());
-
-// Configure Middleware
 app.use(express.json());
 
-// API endpoints
+const categoryField = Post.schema.path('category');
+const categories = categoryField.enumValues;
+const defaultCategory = categoryField.defaultValue;
+
+const validateCategory = validateBody('category', 'Choose a valid post category')
+    .isString()
+    .bail()
+    .isIn(categories);
+
 app.get('/', (req, res) =>
     res.send('http get request sent to root api endpoint')
 );
 
 /**
- * @route   POST api/users
- * @desc    Register user
+ * @route POST /api/users
+ * @desc Register user
  */
-app.post('/api/users', [
-    check('name', 'Name is required').not().isEmpty(),
-    check('email', 'Please include a valid email').isEmail(),
-    check('password', 'Please enter a password with 6 or more characters').isLength({ min: 6 })
-    ], async (req, res) => {
+app.post(
+    '/api/users',
+    [
+        check('name', 'Name is required').not().isEmpty(),
+        check('email', 'Please include a valid email').isEmail(),
+        check('password', 'Please enter a password with 6 or more characters')
+            .isLength({ min: 6 }),
+    ],
+    async (req, res) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.status(400).json({ errors: errors.array() });
@@ -45,49 +51,37 @@ app.post('/api/users', [
         const { name, email, password } = req.body;
 
         try {
-            // Check if user already exists
             let user = await User.findOne({ email: email.toLowerCase() });
+
             if (user) {
                 return res.status(400).json({
-                    errors: [{ msg: 'User with this email already exists' }]
+                    errors: [{ msg: 'User with this email already exists' }],
                 });
             }
 
-            // Create new user instance
             user = new User({
                 name,
                 email: email.toLowerCase(),
-                password
+                password,
             });
 
-            // Hash the password
             const salt = await bcrypt.genSalt(10);
             user.password = await bcrypt.hash(password, salt);
 
-            // Save user to database
             await user.save();
 
-            // Create JWT payload
             const payload = {
-                user: {
-                    id: user.id
-                }
+                user: { id: user.id },
             };
 
-            // Generate JWT token
-            jwt.sign(
-                payload,
-                process.env.JWT_SECRET,
-                { expiresIn: '1h' },
-                (err, token) => {
-                    if (err) throw err;
-                    res.json({
-                        msg: 'User registered successfully',
-                        token
-                    });
-                }
-            );
+            const token = jwt.sign(payload, process.env.JWT_SECRET, {
+                expiresIn: '1h',
+            });
 
+            res.json({
+                msg: 'User registered successfully',
+                token,
+            });
         } catch (error) {
             console.error(error.message);
             res.status(500).send('Server error');
@@ -96,13 +90,16 @@ app.post('/api/users', [
 );
 
 /**
- * @route   POST api/auth
- * @desc    Login user
+ * @route POST /api/auth
+ * @desc Login user
  */
-app.post('/api/auth', [
-    check('email', 'Please include a valid email').isEmail(),
-    check('password', 'Password is required').exists()
-    ], async (req, res) => {
+app.post(
+    '/api/auth',
+    [
+        check('email', 'Please include a valid email').isEmail(),
+        check('password', 'Password is required').exists(),
+    ],
+    async (req, res) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.status(400).json({ errors: errors.array() });
@@ -111,43 +108,34 @@ app.post('/api/auth', [
         const { email, password } = req.body;
 
         try {
-            // Check if user exists
-            let user = await User.findOne({ email: email.toLowerCase() });
+            const user = await User.findOne({ email: email.toLowerCase() });
+
             if (!user) {
                 return res.status(400).json({
-                    errors: [{ msg: 'Invalid credentials' }]
+                    errors: [{ msg: 'Invalid credentials' }],
                 });
             }
 
-            // Verify password
             const isMatch = await bcrypt.compare(password, user.password);
+
             if (!isMatch) {
                 return res.status(400).json({
-                    errors: [{ msg: 'Invalid credentials' }]
+                    errors: [{ msg: 'Invalid credentials' }],
                 });
             }
 
-            // Create JWT payload
             const payload = {
-                user: {
-                    id: user.id
-                }
+                user: { id: user.id },
             };
 
-            // Generate JWT token
-            jwt.sign(
-                payload,
-                process.env.JWT_SECRET,
-                { expiresIn: '1h' },
-                (err, token) => {
-                    if (err) throw err;
-                    res.json({
-                        msg: 'User logged in successfully',
-                        token
-                    });
-                }
-            );
+            const token = jwt.sign(payload, process.env.JWT_SECRET, {
+                expiresIn: '1h',
+            });
 
+            res.json({
+                msg: 'User logged in successfully',
+                token,
+            });
         } catch (error) {
             console.error(error.message);
             res.status(500).send('Server error');
@@ -156,12 +144,27 @@ app.post('/api/auth', [
 );
 
 /**
- * @route   GET api/posts
- * @desc    Get all posts
+ * @route GET /api/posts
+ * @desc Get all posts or filter by category
  */
 app.get('/api/posts', async (req, res) => {
+    const { category } = req.query;
+
+    if (category !== undefined && !categories.includes(category)) {
+        return res.status(400).json({ msg: 'Choose a valid post category' });
+    }
+
+    let filter = {};
+
+    if (category === defaultCategory) {
+        // Older posts without a category appear under General.
+        filter = { $or: [{ category }, { category: { $exists: false } }] };
+    } else if (category !== undefined) {
+        filter = { category };
+    }
+
     try {
-        const posts = await Post.find()
+        const posts = await Post.find(filter)
             .populate('user', 'name')
             .sort({ createDate: -1 });
 
@@ -173,8 +176,8 @@ app.get('/api/posts', async (req, res) => {
 });
 
 /**
- * @route   GET api/posts/:id
- * @desc    Get single post
+ * @route GET /api/posts/:id
+ * @desc Get single post
  */
 app.get('/api/posts/:id', async (req, res) => {
     try {
@@ -195,8 +198,8 @@ app.get('/api/posts/:id', async (req, res) => {
 });
 
 /**
- * @route   POST api/posts
- * @desc    Create a post
+ * @route POST /api/posts
+ * @desc Create a post
  */
 app.post(
     '/api/posts',
@@ -204,6 +207,7 @@ app.post(
         auth,
         check('title', 'Title is required').not().isEmpty(),
         check('body', 'Body is required').not().isEmpty(),
+        validateCategory,
     ],
     async (req, res) => {
         const errors = validationResult(req);
@@ -212,17 +216,16 @@ app.post(
         }
 
         try {
-            const { title, body } = req.body;
+            const { title, body, category } = req.body;
 
             const newPost = new Post({
                 user: req.user.id,
                 title,
                 body,
+                category,
             });
 
             const post = await newPost.save();
-
-            // Populate user data before returning
             await post.populate('user', 'name');
 
             res.json(post);
@@ -234,8 +237,8 @@ app.post(
 );
 
 /**
- * @route   PUT api/posts/:id
- * @desc    Update a post
+ * @route PUT /api/posts/:id
+ * @desc Update a post
  */
 app.put(
     '/api/posts/:id',
@@ -243,6 +246,7 @@ app.put(
         auth,
         check('title', 'Title is required').not().isEmpty(),
         check('body', 'Body is required').not().isEmpty(),
+        validateCategory,
     ],
     async (req, res) => {
         const errors = validationResult(req);
@@ -251,21 +255,20 @@ app.put(
         }
 
         try {
-            const { title, body } = req.body;
-
+            const { title, body, category } = req.body;
             const post = await Post.findById(req.params.id);
 
             if (!post) {
                 return res.status(404).json({ msg: 'Post not found' });
             }
 
-            // Check if user owns the post
             if (post.user.toString() !== req.user.id) {
                 return res.status(401).json({ msg: 'User not authorized' });
             }
 
             post.title = title;
             post.body = body;
+            post.category = category;
 
             await post.save();
             await post.populate('user', 'name');
@@ -282,8 +285,8 @@ app.put(
 );
 
 /**
- * @route   DELETE api/posts/:id
- * @desc    Delete a post
+ * @route DELETE /api/posts/:id
+ * @desc Delete a post
  */
 app.delete('/api/posts/:id', auth, async (req, res) => {
     try {
@@ -293,7 +296,6 @@ app.delete('/api/posts/:id', auth, async (req, res) => {
             return res.status(404).json({ msg: 'Post not found' });
         }
 
-        // Check if user owns the post
         if (post.user.toString() !== req.user.id) {
             return res.status(401).json({ msg: 'User not authorized' });
         }
@@ -310,5 +312,4 @@ app.delete('/api/posts/:id', auth, async (req, res) => {
     }
 });
 
-// Connection listener
-app.listen(3000, () => console.log(`Express server running on port 3000`));
+app.listen(3000, () => console.log('Express server running on port 3000'));

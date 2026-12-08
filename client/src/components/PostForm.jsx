@@ -1,16 +1,18 @@
-
 import { useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import './PostForm.css';
 
 const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
-  // Start with the post's values when editing, or empty fields when creating
+  // Start with the post's values when editing, or default values when creating
   const [formData, setFormData] = useState({
     title: initialData?.title || '',
     body: initialData?.body || '',
+    category: initialData?.category || 'General',
   });
   const [errors, setErrors] = useState({});
 
-  const { title, body } = formData;
+  const { title, body, category } = formData;
 
   const onChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -46,7 +48,7 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
       return;
     }
 
-    await onSubmit(title.trim(), body.trim());
+    await onSubmit(title.trim(), body.trim(), category);
   };
 
   return (
@@ -70,6 +72,22 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
         </div>
 
         <div className="form-group">
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
+            value={category}
+            onChange={onChange}
+            disabled={loading}
+          >
+            <option value="General">General</option>
+            <option value="Technology">Technology</option>
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="Tutorial">Tutorial</option>
+          </select>
+        </div>
+
+        <div className="form-group">
           <label htmlFor="body">Body</label>
           <textarea
             id="body"
@@ -84,6 +102,15 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
           {errors.body && <span className="field-error">{errors.body}</span>}
         </div>
 
+        <section className="markdown-preview">
+          <h3>Markdown Preview</h3>
+          {body.trim() ? (
+            <Markdown remarkPlugins={[remarkGfm]}>{body.trim()}</Markdown>
+          ) : (
+            <p>Your formatted post will appear here.</p>
+          )}
+        </section>
+
         <div className="form-actions">
           <button type="submit" className="submit-button" disabled={loading}>
             {loading
@@ -91,8 +118,8 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
                 ? 'Creating...'
                 : 'Saving...'
               : mode === 'create'
-              ? 'Create Post'
-              : 'Save Changes'}
+                ? 'Create Post'
+                : 'Save Changes'}
           </button>
           <button
             type="button"

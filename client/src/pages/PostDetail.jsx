@@ -1,6 +1,7 @@
-
 import { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { getPostById, deletePost } from '../services/api';
 import { AuthContext } from '../context/authContext';
 import './PostDetail.css';
@@ -107,10 +108,12 @@ const PostDetail = () => {
           </span>
         </div>
 
+        <p>
+          <strong>Category:</strong> {post.category || 'General'}
+        </p>
+
         <div className="post-detail-body">
-          {post.body.split('\n').map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          <Markdown remarkPlugins={[remarkGfm]}>{post.body}</Markdown>
         </div>
 
         {canModify && (
