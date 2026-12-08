@@ -110,3 +110,23 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.post-form select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font: inherit;
+  background: white;
+}
+
+.markdown-preview {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.markdown-preview > h3 {
+  margin: 0 0 0.75rem;
+}

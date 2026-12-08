@@ -108,6 +108,10 @@ const PostDetail = () => {
           </span>
         </div>
 
+        <p>
+          <strong>Category:</strong> {post.category || 'General'}
+        </p>
+
         <div className="post-detail-body">
           <Markdown remarkPlugins={[remarkGfm]}>{post.body}</Markdown>
         </div>
@@ -126,5 +130,5 @@ const PostDetail = () => {
     </div>
   );
 };
-export default PostDetail;
 
+export default PostDetail;

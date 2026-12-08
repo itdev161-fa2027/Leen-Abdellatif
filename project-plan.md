@@ -128,10 +128,40 @@ The client build failed because Vite could not resolve `jwt-decode`. I installed
 
 Add the Markdown preview, clean up the post card excerpts, and style the formatted content. Add the category field, server validation and filtering, and category controls and labels in the client. Verify that older posts appear under General. Finish testing both enhancements and the existing blog features, document the results, update the README, record the demo, and merge the finished branch.
 
+## Final: Test Results
+
+### Markdown Support
+
+- Pass: Headings, bold text, italic text, and links display correctly.
+- Pass: Ordered and unordered lists display correctly.
+- Pass: Code blocks appear in a monospace font.
+- Pass: The live preview matches the formatting on the saved post.
+- Pass: The HTML entered in the test post appears as text and does not execute.
+- Pass: Post cards show readable excerpts without Markdown symbols.
+
+### Post Categories
+
+- Pass: I selected Technology when creating a post and confirmed that it was saved.
+- Pass: I edited the post, changed its category to Tutorial, and reopened the form to confirm the change.
+- Pass: The category appears on the post card and the post detail page.
+- Pass: The home page filter shows only posts from the selected category.
+- Pass: Selecting All shows every post again.
+- Pass: The server rejected a create request with an invalid category and returned HTTP 400.
+- Pass: Older posts still display and appear under General.
+
+### Existing Features and Build
+
+- Pass: Registration, login, and logout work.
+- Pass: A signed-in user can create, edit, and delete their own posts.
+- Pass: A visitor can read a post without signing in. The Edit Post and Delete Post buttons are hidden.
+- Pass: The client production build completed successfully.
+
+**Known issues:** No functional issues were found during these tests. Vite reported a bundle-size warning, and the production build completed successfully.
+
 ## AI Usage
 
-**Tools:** ChatGPT
+**Tools:** ChatGPT and Codex.
 
-**What I used it for:** Planning the enhancements, updating Markdown rendering in `PostDetail.jsx`, and troubleshooting the client build.
+**What I used them for:** Planning the enhancements, drafting code for Markdown and post categories, tracing why the category was missing from the create request, and preparing test examples and documentation.
 
-**How I checked the result:** I compared the plan with the assignment requirements, ran `npm run build`, and tested the published Markdown post in Safari while signed in and as a visitor.
+**How I checked the result:** I tested the Markdown preview, saved posts, category changes, home filters, and visitor access in Safari. I also tested registration, login, logout, and deletion. I sent a create request with an invalid category to verify server validation and ran the client production build.

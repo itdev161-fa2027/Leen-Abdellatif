@@ -1,4 +1,3 @@
-
 import axios from 'axios';
 
 const API_URL = 'http://localhost:3000/api';
@@ -56,15 +55,13 @@ export const loginUser = async (email, password) => {
   }
 };
 
-// Get all posts
-export const getPosts = async () => {
-  try {
-    const response = await api.get('/posts');
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching posts:', error);
-    throw error;
-  }
+// Get all posts or filter by category
+export const getPosts = async (category, signal) => {
+  const response = await api.get('/posts', {
+    params: { category: category || undefined },
+    signal,
+  });
+  return response.data;
 };
 
 // Get single post by ID
@@ -79,9 +76,9 @@ export const getPostById = async (id) => {
 };
 
 // Create a new post
-export const createPost = async (title, body) => {
+export const createPost = async (title, body, category) => {
   try {
-    const response = await api.post('/posts', { title, body });
+    const response = await api.post('/posts', { title, body, category });
     return response.data;
   } catch (error) {
     console.error('Error creating post:', error);
@@ -90,9 +87,9 @@ export const createPost = async (title, body) => {
 };
 
 // Update a post
-export const updatePost = async (id, title, body) => {
+export const updatePost = async (id, title, body, category) => {
   try {
-    const response = await api.put(`/posts/${id}`, { title, body });
+    const response = await api.put(`/posts/${id}`, { title, body, category });
     return response.data;
   } catch (error) {
     console.error('Error updating post:', error);
